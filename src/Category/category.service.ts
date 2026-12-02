@@ -23,19 +23,25 @@ export class CategoriesService {
   }
 
   async findById(id: number) {
-    const [rows] = await this.pool().execute<RowDataPacket[]>(
-      'SELECT * FROM Category WHERE Category_id = ?',
-      [id],
+  const [rows] = await this.pool().execute<RowDataPacket[]>(
+    `SELECT
+      Category_id AS category_id,
+      category_name,
+      category_description,
+      priority
+    FROM Category
+    WHERE Category_id = ?`,
+    [id],
+  );
+
+  if (rows.length === 0) {
+    throw new NotFoundException(
+      `Category with ID ${id} was not found`,
     );
-
-    if (rows.length === 0) {
-      throw new NotFoundException(
-        `Category with ID ${id} was not found`,
-      );
-    }
-
-    return rows[0];
   }
+
+  return rows[0];
+}
 
   async getAll() {
     const [rows] = await this.pool().execute<RowDataPacket[]>(
