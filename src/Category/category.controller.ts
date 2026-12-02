@@ -1,4 +1,14 @@
-import { Controller,  Get, Post, Put, Delete, Body, Param, UseGuards,
+
+import {
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  UseGuards,
+  ParseIntPipe,
 } from '@nestjs/common';
 
 import { CategoriesService } from './category.service';
@@ -8,21 +18,21 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 export class CategoryController {
   constructor(private categoryService: CategoriesService) {}
 
-  // Get all categories (protected)
+  // Get all categories
   @UseGuards(JwtAuthGuard)
   @Get()
   async getAll() {
     return this.categoryService.getAll();
   }
 
-  // Get single category by id (protected)
+  // Get single category by ID
   @UseGuards(JwtAuthGuard)
   @Get(':id')
-  async getOne(@Param('id') id: string) {
-    return this.categoryService.findById(+id);
+  async getOne(@Param('id', ParseIntPipe) id: number) {
+    return this.categoryService.findById(id);
   }
 
-  // Create category (open - for demo)
+  // Create category
   @Post()
   async create(
     @Body()
@@ -30,30 +40,29 @@ export class CategoryController {
       category_name: string;
       category_description: string;
       priority: string;
-    
     },
   ) {
     return this.categoryService.createCategory(
       body.category_name,
       body.category_description,
       body.priority,
-
     );
   }
 
-  // Update category (protected)
+  // Update category
   @UseGuards(JwtAuthGuard)
   @Put(':id')
   async update(
-    @Param('id') id: string,
+    @Param('id', ParseIntPipe) id: number,
     @Body() body: any,
   ) {
-    return this.categoryService.updateCategory(+id, body);
+    return this.categoryService.updateCategory(id, body);
   }
 
-  // Delete category (protected)
+  // Delete category
   @UseGuards(JwtAuthGuard)
   @Delete(':id')
-  async remove(@Param('id') id: string) {
-    return this.categoryService.deleteCategory(+id);
-  }}
+  async remove(@Param('id', ParseIntPipe) id: number) {
+    return this.categoryService.deleteCategory(id);
+  }
+}
